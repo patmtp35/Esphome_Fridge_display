@@ -4,10 +4,11 @@
 #  TouchScreen 
 #  backlight switch via homeassistant or Web
 ##############################################
-# V 2.0
+# V 2.2
 ###################################
 #changelog:
-#  V 2.1 Correction affichage coleur info meteo et printf  
+#  V 2.2 Ameliorations valeurs via smartshunt + ajout total_W_Charge bat
+#  V 2.1 Correction affichage coleur info meteo et printf + autonomie batterie hh:mm
 #  V 2.0 Modif augmentation puissance solaire + modif victrons  + Corrections
 #  V 1.9 modifi pour affichage suite a incopatibilité Esphome 2025 + correction linky today 
 #  V 1.8 Gestion lumi  
@@ -225,7 +226,8 @@ sensor:
 ## smartsolar 1 et 2 - BMS1 BMS2 
   - platform: homeassistant
     id: sm0_batvoltage
-    entity_id: sensor.smartsolar1_esp_battery_voltage
+    #entity_id: sensor.smartsolar1_esp_battery_voltage
+    entity_id: sensor.smartshunt_best_battery_voltage
     internal: true
   - platform: homeassistant
     id: sm1_batvoltage
@@ -240,14 +242,15 @@ sensor:
     id: sm1_panelwatts
     entity_id: sensor.total_watts_victrons
     internal: true
-  #- platform: homeassistant
-  #  id: sm1_panelvolts
-  #  entity_id: sensor.smartsolar1_esp_panel_voltage
-  # internal: true
     # 2 * mppt
   - platform: homeassistant
     id: sm1_panelamps
     entity_id: sensor.total_amp_victrons
+    internal: true
+    # 2 * mppt + 2 * chargeurs
+  - platform: homeassistant
+    id: tt_chargebat
+    entity_id: sensor.total_watts_charge_bat
     internal: true
   - platform: homeassistant
     id: batprcent 
@@ -375,7 +378,11 @@ binary_sensor:
 ########################################################    
 
 text_sensor:
-
+### autonomie Batterie hh:mm
+  - platform: homeassistant
+    id: bat_autonomie
+    entity_id: sensor.batterie_lifepo4_autonomie_hh_mm
+    internal: true
 ### etat pac ballon true ou flase  
   - platform: homeassistant
     id: ballon_pac_state
@@ -619,6 +626,8 @@ display:
           it.image(216,280, id(solar_charge_ico));
           it.printf(268, 322, id(med1_boldfont), my_white, TextAlign::CENTER, "%.0fw", id(sm1_panelwatts).state); //Write Total Solar Panel Watts
           it.image(216,342, id(bat_voltage_ico)); 
+          // Affichage autonomie batterie (au-dessus du voltage)
+          it.printf(276, 352, id(small_boldfont), id(my_yellow), TextAlign::CENTER,"%s", id(bat_autonomie).state.c_str());
           it.printf(268, 384, id(med1_boldfont), my_white, TextAlign::CENTER, "%.1fv", id(sm0_batvoltage).state); //Write bat voltage
           if (id(prod_bat).state >0) {
           it.image(214,404, id(bat_prod_ico)); 
@@ -641,6 +650,15 @@ display:
           it.filled_rectangle(298, 406, 6,20 , my_red);}
           } else {
           it.image(216,406, id(charge_mode_ico)); 
+          // Affichage total charge bat mppt+charggeurs (au-dessus du mode de charge)
+                    if (!id(night_state).state) {   // uniquement de jour
+                    it.printf(276, 418,
+                              id(small_boldfont),
+                              id(my_yellow),
+                              TextAlign::CENTER,
+                              "%.0fw",
+                              id(tt_chargebat).state);
+          }
           it.printf(266, 454, id(med1_boldfont), my_white, TextAlign::CENTER, "%s", id(sm1_chargemode).state.substr(0,5).c_str()); //write bat charge mode 4 chars
           }
           // bargraph Panneaux Batteries
