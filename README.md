@@ -1,5 +1,18 @@
 # Esphome_Fridge_display
 
+# V 2.2
+###################################
+#changelog:
+#  V 2.2 Ameliorations via capteur smartshunt (valeurs reeles non estimées) + ajout total_W_Charge bat (chargeur rtouteur + chargeur classique + mppts)
+#  V 2.1 Correction affichage couleur info meteo et printf + autonomie batterie hh:mm (en fonction de la demande en W)
+#  V 2.0 Modif augmentation puissance solaire + modif victrons  + Corrections
+#  V 1.9 modifi pour affichage suite a incompatibilité Esphome 2025 + correction linky today 
+#  V 1.8 Gestion lumi  
+#  V 1.7 Meteo  
+#  V 1.6 Creation de l'interface page 1
+#  V 1.5 First Release
+#  V 1.0 Tests (POC)
+
 Afficheur LCD WT32-SC01b (not -PLUS)
 
 ![tempsnip](https://github.com/patmtp35/Esphome_Fridge_display/assets/6410695/31298e34-b76c-44b2-944a-e285efb9698e)
