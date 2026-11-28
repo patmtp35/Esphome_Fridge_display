@@ -1,8 +1,9 @@
 # Esphome_Fridge_display
 
-# V 2.4
+# V 2.5
 ###################################
 #changelog:
+#  V 2.5 Bargraph % batterie : arrondi au quart le plus proche, couleur unique (1 rouge, 2 jaunes, 3-4 vertes). Batterie lue sur le GX Victron (tension et SOC). Retrait des capteurs de tension bms1 / bms2.
 #  V 2.4 Bargraphs : une seule fonction commune draw_bargraph + echelles en substitutions (decharge batterie 2400 W pour Multiplus II 48/3000, panneaux->batteries 1340 W, MsunPV 2800 W, maison 6000 W). NaN affiche "--" sur les valeurs Linky. weather_icon_map en static, printf securises, heure via strftime. Compile avec ESPHome 2026.11.1
 #  V 2.3 On s'adapte au modif de conf passage en Full Victron
 #  V 2.2 Ameliorations via capteur smartshunt (valeurs reeles non estimées) + ajout total_W_Charge bat (chargeur rtouteur + chargeur classique + mppts)

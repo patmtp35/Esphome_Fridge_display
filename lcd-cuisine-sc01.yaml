@@ -4,9 +4,11 @@
 #  TouchScreen 
 #  backlight switch via homeassistant or Web
 ##############################################
-# V 2.4
+# V 2.5
 ###################################
 #changelog:
+#  V 2.5 Bargraph % batterie arrondi au quart le plus proche, couleur unique selon le niveau
+#        Retrait des capteurs de tension bms1 / bms2 (anciennes batteries)
 #  V 2.4 Bargraphs : 1 fonction commune draw_bargraph + echelles en substitutions
 #        Echelle decharge batterie 2400W (Multiplus II 48/3000)
 #        weather_icon_map en static, printf securises (%s), NaN affiche "--" sur linky
@@ -34,7 +36,7 @@ substitutions:
   #######################################
   device_description: "Lcd Display Cuisine : Msunpv + Heure + tempo + Linky + Weather + soleil + courrier"
   projectname: "Pat.SC01 LCD Display Cuisine"
-  appversion: 2.4.0
+  appversion: 2.5.0
   log_level: "INFO"
   display_log: "INFO"
   baud_ratelog: "0"
@@ -234,19 +236,11 @@ image:
 # Recuperation des sensors de HA
 ########################################################  
 sensor:
-## smartsolar 1 et 2 - BMS1 BMS2 
+## batterie (GX) et MPPT
   - platform: homeassistant
     id: sm0_batvoltage
     #entity_id: sensor.smartsolar1_esp_battery_voltage
-    entity_id: sensor.victron_unified_smartshunt500a_battery_voltage
-    internal: true
-  - platform: homeassistant
-    id: sm1_batvoltage
-    entity_id: sensor.bms1_24v150ah_adc
-    internal: true
-  - platform: homeassistant
-    id: sm2_batvoltage
-    entity_id: sensor.bms2_adc
+    entity_id: sensor.gx_device_dc_battery_voltage
     internal: true    
     # 2*mppt
   - platform: homeassistant
@@ -265,7 +259,7 @@ sensor:
     internal: true
   - platform: homeassistant
     id: batprcent 
-    entity_id: sensor.victron_unified_smartshunt500a_soc
+    entity_id: sensor.gx_device_charge_de_la_batterie_cc
     internal: true
 ## sensors Linky
   - platform: homeassistant
@@ -686,11 +680,18 @@ display:
           }
           // bargraph Panneaux -> Batteries
           draw_bargraph(244, 282, id(sm1_panelwatts).state, ${sm1_maxw});
-          // bargraph pourcent Batteries (4 blocs : 25 / 50 / 75 / 100 %)
-          for (int i = 0; i < 4; i++) {
-            if (!(id(batprcent).state >= 25.0f * (i + 1))) break;
-            Color c = (i < 2) ? id(my_green) : (i == 2) ? id(my_yellow) : id(my_red);
-            it.filled_rectangle(230 + i * 17, 230, 15, 31, c);
+          // bargraph pourcent Batteries : 4 blocs, arrondi au quart le plus proche
+          // seuils 12.5 / 37.5 / 62.5 / 87.5 % ; couleur unique selon le nb de blocs
+          {
+            float soc = id(batprcent).state;
+            int nb = 0;
+            for (int i = 0; i < 4; i++) {
+              if (soc >= 25.0f * i + 12.5f) nb = i + 1;   // NaN : reste a 0
+            }
+            Color c = (nb == 1) ? id(my_red) : (nb == 2) ? id(my_yellow) : id(my_green);
+            for (int i = 0; i < nb; i++) {
+              it.filled_rectangle(230 + i * 17, 230, 15, 31, c);
+            }
           }
 
           ////////////////////////////////////////////
