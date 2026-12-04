@@ -4,9 +4,10 @@
 #  TouchScreen 
 #  backlight switch via homeassistant or Web
 ##############################################
-# V 2.5
+# V 2.6
 ###################################
 #changelog:
+#  V 2.6 Linky : affiche la puissance active en W (linky_w) au lieu de la puissance apparente en VA
 #  V 2.5 Bargraph % batterie arrondi au quart le plus proche, couleur unique selon le niveau
 #        Retrait des capteurs de tension bms1 / bms2 (anciennes batteries)
 #  V 2.4 Bargraphs : 1 fonction commune draw_bargraph + echelles en substitutions
@@ -36,7 +37,7 @@ substitutions:
   #######################################
   device_description: "Lcd Display Cuisine : Msunpv + Heure + tempo + Linky + Weather + soleil + courrier"
   projectname: "Pat.SC01 LCD Display Cuisine"
-  appversion: 2.5.0
+  appversion: 2.6.0
   log_level: "INFO"
   display_log: "INFO"
   baud_ratelog: "0"
@@ -728,7 +729,7 @@ display:
           it.image(106, 280, id(home_conso_ico));
           it.printf(158, 322, id(med1_boldfont), id(my_white), TextAlign::CENTER, "%.0fw", fabsf(id(home_conso).state)); // conso inst maison
           it.image(106, 342, id(linky_conso_ico));
-          it.printf(158, 384, id(med1_boldfont), id(my_white), TextAlign::CENTER, "%s", fmt_nan(id(linky_va).state, "%.0fva").c_str()); // from reseau linky VA
+          it.printf(158, 384, id(med1_boldfont), id(my_white), TextAlign::CENTER, "%s", fmt_nan(id(linky_w).state, "%.0fw").c_str()); // puissance active linky W
           it.image(106, 442, id(totj_linky_ico));
           it.printf(168, 454, id(med1_boldfont), id(my_white), TextAlign::CENTER, "%s", fmt_nan(id(linky_today).state, "%.1fK").c_str()); // total linky jour
           it.image(106, 406, id(charge_mode_ico)); 
